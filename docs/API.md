@@ -1,6 +1,7 @@
 # API Documentation - Book My Show
 
 Base URL (local): `http://localhost:3000`
+Base URL (live): `https://bookmyshow-rahul-043.onrender.com`
 
 All bodies are JSON (`Content-Type: application/json`).
 Protected routes need the header `Authorization: Bearer <accessToken>`.

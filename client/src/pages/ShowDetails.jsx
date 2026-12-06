@@ -7,7 +7,7 @@ import Message from "../components/Message";
 function ShowDetails({ user }) {
   const { id } = useParams(); // the :id from /shows/:id
   const [show, setShow] = useState(null);
-  const [seats, setSeats] = useState(1);
+  const [seats, setSeats] = useState("1"); // text from the input box
   const [msg, setMsg] = useState(null);
   const [emailText, setEmailText] = useState(null);
   const [emailLink, setEmailLink] = useState(null);
@@ -40,15 +40,16 @@ function ShowDetails({ user }) {
 
   const book = async (e) => {
     e.preventDefault();
+    const count = Number(seats);
     // frontend validation (the server checks again)
-    if (seats < 1 || seats > 10) {
+    if (!Number.isInteger(count) || count < 1 || count > 10) {
       return setMsg({ text: "You can book 1 to 10 seats", error: true });
     }
-    if (seats > show.availableSeats) {
+    if (count > show.availableSeats) {
       return setMsg({ text: `Only ${show.availableSeats} seat(s) left`, error: true });
     }
     try {
-      const booking = await api("/api/bookings", { method: "POST", body: { showId: id, seats } });
+      const booking = await api("/api/bookings", { method: "POST", body: { showId: id, seats: count } });
       setMsg({
         text: `Booked ${booking.seats} seat(s) for Rs. ${booking.totalPrice}. Confirmation email is on the way...`,
         error: false,
@@ -94,9 +95,9 @@ function ShowDetails({ user }) {
                 max="10"
                 required
                 value={seats}
-                onChange={(e) => setSeats(Number(e.target.value))}
+                onChange={(e) => setSeats(e.target.value)}
               />
-              <p className="small">Total: Rs. {(seats || 0) * show.price}</p>
+              <p className="small">Total: Rs. {(Number(seats) || 0) * show.price}</p>
               <button type="submit">Book now</button>
             </form>
           )}

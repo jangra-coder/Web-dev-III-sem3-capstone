@@ -7,7 +7,11 @@ A Book My Show style app. Users can see shows, book tickets and get a confirmati
 email. Seat counts change live on every open page, and the admin sees new bookings
 as they happen.
 
-**Live link:** _will be added after deployment_
+**Live site:** https://bookmyshow-rahul-043.vercel.app (frontend on Vercel)
+**API:** https://bookmyshow-rahul-043.onrender.com/api (backend on Render)
+
+The backend is on Render's free plan, so after some time without visits it goes to sleep.
+The first page load can take about a minute while it wakes up.
 
 ## Features
 
@@ -15,7 +19,7 @@ as they happen.
 | --- | --- |
 | 1. Backend design | Express + MVC folders, MongoDB with Mongoose (User, Show, Booking), route list |
 | 2. Auth | Register / login with bcrypt + JWT, access token (15 min) + refresh token (httpOnly cookie, 7 days), login with GitHub (OAuth), protected routes, roles (user / admin) |
-| 3. CRUD + booking + email | Admin adds / edits / deletes shows, users book and cancel tickets, confirmation email (Nodemailer locally, SendGrid on the live site) |
+| 3. CRUD + booking + email | Admin adds / edits / deletes shows, users book and cancel tickets, confirmation email (Nodemailer locally, Brevo on the live site) |
 | 4. Real-time | EventEmitter + Socket.IO: live seat count for everyone, live booking alerts for admins, "email ready" message for the user |
 | 5. Deploy + docs | API docs, Postman collection, sample data, deployment |
 
@@ -25,7 +29,7 @@ as they happen.
 - MongoDB + Mongoose
 - bcrypt, jsonwebtoken, cookie-parser
 - GitHub OAuth (done with `fetch`, no extra library)
-- Nodemailer with an Ethereal test inbox (on my computer) and SendGrid (on the live site)
+- Nodemailer with an Ethereal test inbox (on my computer) and Brevo (on the live site)
 - Socket.IO + Node's EventEmitter
 - dotenv, cors
 - Plain HTML, CSS and JavaScript for the pages
@@ -35,7 +39,7 @@ as they happen.
 ```
 config/
   db.js                  connect to MongoDB
-  mailer.js              emails: SendGrid if a key is set, else Nodemailer + Ethereal
+  mailer.js              emails: Brevo if a key is set, else Nodemailer + Ethereal
 models/
   User.js                name, email, passwordHash, githubId, role, refreshToken
   Show.js                title, category, venue, showTime, price, totalSeats, availableSeats
@@ -101,8 +105,8 @@ New accounts made from the register page are always normal users.
 | GITHUB_CLIENT_ID | from GitHub | GitHub login |
 | GITHUB_CLIENT_SECRET | from GitHub | GitHub login |
 | GITHUB_CALLBACK_URL | http://localhost:3000/api/auth/github/callback | GitHub login |
-| SENDGRID_API_KEY | (empty on your computer) | only on the live site, real emails |
-| SENDGRID_FROM | your verified sender email | only on the live site |
+| BREVO_API_KEY | (empty on your computer) | only on the live site, real emails |
+| BREVO_FROM | your verified sender email | only on the live site |
 
 ### Setting up GitHub login
 
@@ -113,8 +117,8 @@ New accounts made from the register page are always normal users.
 
 ## Emails
 
-- **On my computer** (no SendGrid key): Nodemailer sends to an Ethereal test inbox. Nothing is really delivered, but each booking gets an "open email" link to see the email.
-- **On the live site**: Render's free plan blocks the SMTP ports (25, 465, 587), so Nodemailer can't send from there. When `SENDGRID_API_KEY` is set, `config/mailer.js` sends the same email with SendGrid over https, to the user's real inbox (check spam too).
+- **On my computer** (no Brevo key): Nodemailer sends to an Ethereal test inbox. Nothing is really delivered, but each booking gets an "open email" link to see the email.
+- **On the live site**: Render's free plan blocks the SMTP ports (25, 465, 587), so Nodemailer can't send from there. When `BREVO_API_KEY` is set, `config/mailer.js` sends the same email with Brevo's API over https, to the user's real inbox (check spam too).
 
 ## API
 
@@ -159,6 +163,42 @@ Postman: import [docs/BookMyShow.postman_collection.json](docs/BookMyShow.postma
 | bookingCancelled | admins |
 | emailSent | only the user who booked |
 
+## Deployment
+
+| Part | Where | Settings |
+| --- | --- | --- |
+| Frontend (`public/`) | Vercel | `vercel.json`: output folder `public`, no build. `/api/*` and `/socket.io/socket.io.js` are forwarded to Render |
+| Backend (API + Socket.IO) | Render web service | build `npm install`, start `npm start`, env variables from the table above with `NODE_ENV=production` and `CLIENT_URL=https://bookmyshow-rahul-043.vercel.app` |
+| Database | MongoDB Atlas | its connection string is `MONGODB_URI` on Render |
+
+Why `/api` goes through Vercel: the refresh token is an httpOnly cookie. If the pages (vercel.app)
+called Render (onrender.com) directly, it would be a cross-site cookie, and many browsers block those.
+Through Vercel the cookie stays on the same site as the pages. Socket.IO connects to Render directly
+(it sends the access token itself, no cookie needed), see `BACKEND_URL` in `public/js/common.js`.
+
+In production the backend does not serve the HTML pages, only the API. GitHub login's callback URL is
+`https://bookmyshow-rahul-043.vercel.app/api/auth/github/callback` (set in the GitHub OAuth App and in `GITHUB_CALLBACK_URL`).
+
 ## Screenshots
 
-_will be added after deployment_
+Taken on the live site (Vercel + Render).
+
+**Shows (home page)**
+
+![Shows](docs/screenshots/home.png)
+
+**Login / register, with login with GitHub**
+
+![Login](docs/screenshots/login.png)
+
+**Booking a show** - the seat count goes down right away on every open page
+
+![Booking](docs/screenshots/booking.png)
+
+**My bookings**
+
+![My bookings](docs/screenshots/my-bookings.png)
+
+**Admin dashboard** - the booking shows up in "Live activity" without refreshing
+
+![Admin dashboard](docs/screenshots/admin.png)

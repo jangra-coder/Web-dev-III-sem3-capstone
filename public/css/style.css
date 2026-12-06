@@ -2,6 +2,11 @@
   box-sizing: border-box;
 }
 
+/* the button styles below set display, so without this the "hidden" attribute did not hide buttons */
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   font-family: Arial, Helvetica, sans-serif;

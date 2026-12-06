@@ -1,8 +1,8 @@
 // app.js - builds the Express app (no listen here, server.js starts it)
+// only the API is here, the frontend is the React app in client/
 const express = require("express");
 const cors = require("cors");
 const cookieParser = require("cookie-parser");
-const path = require("path");
 const authRoutes = require("./routes/authRoutes");
 const showRoutes = require("./routes/showRoutes");
 const bookingRoutes = require("./routes/bookingRoutes");
@@ -12,10 +12,6 @@ const app = express();
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use(express.json()); // JSON body -> req.body
 app.use(cookieParser()); // Cookie header -> req.cookies
-// the HTML pages. On the live site they are on Vercel, so Render only runs the API
-if (process.env.NODE_ENV !== "production") {
-  app.use(express.static(path.join(__dirname, "public")));
-}
 
 // base route, just to check the API is up
 app.get("/api", (req, res) => {

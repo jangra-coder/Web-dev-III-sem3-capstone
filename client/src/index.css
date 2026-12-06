@@ -1,10 +1,6 @@
+/* src/index.css - styles for the whole app */
 * {
   box-sizing: border-box;
-}
-
-/* the button styles below set display, so without this the "hidden" attribute did not hide buttons */
-[hidden] {
-  display: none !important;
 }
 
 body {
@@ -226,12 +222,51 @@ th {
   color: #b0203f;
 }
 
-#activity li {
+.activity li {
   margin-bottom: 6px;
+}
+
+.section-title {
+  margin-top: 30px;
+}
+
+.loading {
+  text-align: center;
+  margin-top: 60px;
+}
+
+.actions button {
+  margin-right: 6px;
+}
+
+/* tables scroll sideways on small screens instead of breaking the page */
+.table-box {
+  overflow-x: auto;
 }
 
 @media (max-width: 700px) {
   .two-columns {
     grid-template-columns: 1fr;
+  }
+
+  header {
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 15px;
+  }
+
+  nav {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .filters {
+    flex-wrap: wrap;
+  }
+
+  .filters input,
+  .filters select {
+    max-width: none;
   }
 }

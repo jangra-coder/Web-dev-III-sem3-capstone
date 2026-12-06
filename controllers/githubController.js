@@ -8,7 +8,7 @@ const { startSession } = require("./authController");
 // GET /api/auth/github - send the user to GitHub
 const githubLogin = (req, res) => {
   if (!process.env.GITHUB_CLIENT_ID) {
-    return res.redirect("/login.html?error=github-not-set-up");
+    return res.redirect(`${process.env.CLIENT_URL}/login?error=github-not-set-up`);
   }
 
   // random "state", checked again in the callback so nobody can fake the callback (CSRF)
@@ -29,7 +29,7 @@ const githubCallback = async (req, res, next) => {
   try {
     const { code, state } = req.query;
     if (!code || !state || state !== req.cookies.oauthState) {
-      return res.redirect("/login.html?error=github");
+      return res.redirect(`${process.env.CLIENT_URL}/login?error=github`);
     }
     res.clearCookie("oauthState");
 
@@ -46,7 +46,7 @@ const githubCallback = async (req, res, next) => {
     });
     const tokenData = await tokenRes.json();
     if (!tokenData.access_token) {
-      return res.redirect("/login.html?error=github");
+      return res.redirect(`${process.env.CLIENT_URL}/login?error=github`);
     }
 
     // 2. read the GitHub profile with that token
@@ -70,9 +70,9 @@ const githubCallback = async (req, res, next) => {
     if (!user) user = new User({ name: profile.name || profile.login, email: email });
     user.githubId = String(profile.id);
 
-    // 5. same tokens as a normal login, then go to the home page
+    // 5. same tokens as a normal login, then go back to the React app (home page)
     await startSession(user, res);
-    res.redirect("/index.html");
+    res.redirect(process.env.CLIENT_URL + "/");
   } catch (err) {
     next(err);
   }

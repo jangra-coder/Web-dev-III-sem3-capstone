@@ -1,0 +1,10 @@
+{
+  "framework": null,
+  "installCommand": "echo no install needed",
+  "buildCommand": "echo plain html, no build",
+  "outputDirectory": "public",
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://bookmyshow-rahul-043.onrender.com/api/:path*" },
+    { "source": "/socket.io/socket.io.js", "destination": "https://bookmyshow-rahul-043.onrender.com/socket.io/socket.io.js" }
+  ]
+}

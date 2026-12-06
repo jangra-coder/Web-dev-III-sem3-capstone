@@ -12,7 +12,10 @@ const app = express();
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use(express.json()); // JSON body -> req.body
 app.use(cookieParser()); // Cookie header -> req.cookies
-app.use(express.static(path.join(__dirname, "public"))); // the HTML pages
+// the HTML pages. On the live site they are on Vercel, so Render only runs the API
+if (process.env.NODE_ENV !== "production") {
+  app.use(express.static(path.join(__dirname, "public")));
+}
 
 // base route, just to check the API is up
 app.get("/api", (req, res) => {

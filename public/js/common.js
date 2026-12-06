@@ -1,5 +1,11 @@
 // public/js/common.js - code that every page uses
 
+// the backend (API + Socket.IO) is on Render, the pages are on Vercel.
+// "/api/..." calls go through vercel.json (it forwards them to Render), so they stay on the same site
+// and the refresh token cookie works. Socket.IO can't go through Vercel, so it connects to Render directly.
+// on my computer everything runs on localhost:3000, so the same server is used.
+const BACKEND_URL = location.hostname === "localhost" ? "" : "https://bookmyshow-rahul-043.onrender.com";
+
 let accessToken = null; // kept only in memory (not localStorage), so other scripts can't steal it
 let currentUser = null;
 
@@ -71,7 +77,8 @@ async function logout() {
 
 // Socket.IO connection. The token lets the server put us in our own room (and "admins")
 function connectSocket() {
-  return io({ auth: accessToken ? { token: accessToken } : {} });
+  const options = { auth: accessToken ? { token: accessToken } : {} };
+  return BACKEND_URL ? io(BACKEND_URL, options) : io(options);
 }
 
 function formatDate(date) {
